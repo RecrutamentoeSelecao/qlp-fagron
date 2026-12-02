@@ -319,6 +319,40 @@
     @media (max-width:900px){.turnover{grid-template-columns:1fr}}
     .chk-perm{width:18px;height:18px;accent-color:var(--vermelho);cursor:pointer}
     #janelaCadastro.so-notas .janela-corpo > .campo:not(.notas){opacity:.6}
+    .barra-periodo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:32px 0 0;padding:12px 16px;background:var(--papel);border:1px solid var(--linha);border-left:3px solid var(--vermelho)}
+    .barra-periodo select{padding:7px 10px;border:1px solid var(--campo-borda);background:var(--campo);font-size:14px;font-family:inherit}
+    .barra-periodo select:focus{outline:2px solid var(--vermelho);outline-offset:-1px}
+    .bp-rot{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--texto-2)}
+    .bp-nota{margin-left:auto;font-size:12px;color:var(--texto-3)}
+    .barra-periodo + .titulo-dash{margin-top:20px}
+    .coluna{background:none;border:0;padding:0;font:inherit;cursor:pointer;outline-offset:2px}
+    .coluna:hover .col-barra{filter:brightness(.85)}
+    .coluna.sel .col-barra{box-shadow:0 0 0 2px var(--texto)}
+    .coluna.sel .col-rotulo{color:var(--texto);font-weight:700}
+    .coluna.futura{cursor:default}
+    .coluna.futura .col-rotulo{color:var(--linha)}
+    .barra.b-cinza-escuro{background:#6E6B66}
+    .cartao-dash.duas .barras{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+    @media (max-width:900px){.cartao-dash.duas .barras{grid-template-columns:1fr}}
+    table.tabela-lid{font-size:13px}
+    table.tabela-lid th,table.tabela-lid td{padding:8px 12px;vertical-align:top}
+    .lid-setor{font-weight:600;white-space:nowrap}
+    .sel-lid{width:100%;min-width:170px;padding:5px 8px;border:1px solid var(--campo-borda);background:var(--campo);font-size:13px;font-family:inherit}
+    .sel-lid:focus{outline:2px solid var(--vermelho);outline-offset:-1px}
+    .lid-info{font-size:11.5px;color:var(--texto-3);margin-top:4px}
+    .lid-cel.divergente .lid-info{color:var(--ambar);font-weight:600}
+    .lid-cel.vazia .sel-lid{opacity:.6}
+    .lid-cab{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--texto-2);margin-bottom:6px}
+    .lid-acoes{margin-left:auto;display:flex;gap:12px}
+    .lid-acoes .link{margin:0;display:inline}
+    .lid-lista{border:1px solid var(--linha);max-height:280px;overflow-y:auto}
+    .lid-lista .lid-pessoa{display:grid;margin:0;font-weight:400;color:var(--texto);grid-template-columns:20px minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1fr);gap:8px;align-items:center;padding:7px 10px;border-bottom:1px solid var(--linha-leve);font-size:13px;cursor:pointer}
+    .lid-lista .lid-pessoa:last-child{border-bottom:0}
+    .lid-pessoa input{width:16px;height:16px;accent-color:var(--vermelho)}
+    .lp-nome{font-weight:600}
+    .lp-cargo,.lp-local{color:var(--texto-2);font-size:12px}
+    label.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:6px;cursor:pointer}
+    label.chk input{width:16px;height:16px;accent-color:var(--vermelho)}
     .dica-novo{color:var(--ambar);font-weight:600}
     .explica{padding:10px 16px;font-size:12.5px;line-height:1.5;color:var(--texto-2);border-bottom:1px solid var(--linha-leve);background:#FCFBFA}
     .explica strong{color:var(--texto);font-weight:600}
@@ -441,6 +475,13 @@
           </table>
         </div>
       </div>
+      <div class="barra-periodo">
+        <span class="bp-rot">Período dos indicadores</span>
+        <select id="perAno" onchange="mudarPeriodo()" aria-label="Ano"></select>
+        <select id="perMes" onchange="mudarPeriodo()" aria-label="Mês"></select>
+        <button class="btn" id="perHoje" onclick="periodoAtual()">Voltar ao mês atual</button>
+        <span class="bp-nota">Os números do topo e as avaliações a vencer são sempre de hoje.</span>
+      </div>
       <div class="titulo-dash">Quadro de ativos <span id="notaDash"></span></div>
       <div class="grade-dash" id="gradeDash"></div>
       <div class="titulo-dash">Movimentação e retenção <span id="notaMov"></span></div>
@@ -458,6 +499,7 @@
           <select id="filtroStatus" onchange="renderizarColaboradores()" aria-label="Filtrar por status"></select>
           <select id="filtroSexo" onchange="renderizarColaboradores()" aria-label="Filtrar por sexo"></select>
           <span class="contagem" id="contagemColab"></span>
+          <button class="btn" data-pode="lideranca" onclick="abrirLideranca()">Trocar liderança</button>
           <button class="btn" data-pode="dados" onclick="importarColaboradores()">Importar planilha</button>
           <button class="btn btn-primary" data-pode="cadastrar" onclick="abrirCadastro()">＋ Novo colaborador</button>
         </div>
@@ -569,6 +611,11 @@
   <!-- BASE -->
   <div class="content" id="abaBase">
     <div class="content-wrapper">
+      <div class="section" data-pode="lideranca">
+        <div class="section-title">Liderança por setor e turno <button class="btn" onclick="abrirLideranca()">Trocar liderança</button></div>
+        <div class="explica">Quem é o gestor responsável por cada setor em cada turno. Ao cadastrar alguém, o gestor vem preenchido por aqui. Trocou o responsável? O sistema oferece passar junto quem reporta ao anterior. Gestores que cuidam dos líderes (sem setor fixo) não entram aqui: use <strong>Trocar liderança</strong>.</div>
+        <div id="gradeLideranca"></div>
+      </div>
       <div class="intro-base"><strong>Esta é a base do sistema.</strong> Os menus do cadastro de colaboradores leem daqui. Renomear um item corrige junto todos os colaboradores que o usavam — e renomear para um nome que já existe une os dois, que é como se padroniza grafia. Valores usados em cadastros mas ausentes da lista aparecem como <em>fora da lista</em>, com um botão para incluir.</div>
       <div class="grade-base" id="gradeBase"></div>
     </div>
@@ -710,6 +757,7 @@
       <div class="campo dois">
         <label for="cGestor">Gestor imediato</label>
         <select id="cGestor" onchange="escolheuNoMenu(this)"></select>
+        <small id="dicaGestor"></small>
       </div>
       <div class="campo">
         <label for="cSetor">Setor</label>
@@ -772,6 +820,29 @@
   </div>
 </div>
 
+<div class="janela-fundo" id="janelaLideranca" onclick="if(event.target===this)fecharLideranca()">
+  <div class="janela janela-larga" role="dialog" aria-modal="true" aria-labelledby="tituloLid">
+    <div class="janela-topo" id="tituloLid">Trocar liderança</div>
+    <div class="janela-corpo">
+      <div class="campo"><label for="lidDe">Quem saiu ou deixa a equipe</label><select id="lidDe" onchange="montarListaLideranca()"></select></div>
+      <div class="campo"><label for="lidPara">Quem assume</label><select id="lidPara" onchange="lidParaMudou(this)"></select></div>
+      <div class="campo inteiro">
+        <div class="lid-cab"><span id="lidResumo"></span><span class="lid-acoes"><button type="button" class="link" onclick="marcarTodosLid(true)">Marcar todos</button><button type="button" class="link" onclick="marcarTodosLid(false)">Desmarcar todos</button></span></div>
+        <div class="lid-lista" id="lidLista"></div>
+      </div>
+      <div class="campo inteiro">
+        <label class="chk"><input type="checkbox" id="lidNota" checked> Registrar a troca nas observações de cada um</label>
+        <label class="chk" id="lidMapaLinha"><input type="checkbox" id="lidMapa" checked> <span id="lidMapaTxt"></span></label>
+        <small>Quem já foi desligado continua com o gestor antigo no histórico.</small>
+        <div class="erro" id="erroLid"></div>
+      </div>
+    </div>
+    <div class="janela-rodape">
+      <button class="btn btn-secondary" onclick="fecharLideranca()">Cancelar</button>
+      <button class="btn btn-primary" id="btnLid" onclick="confirmarLideranca()">Passar</button>
+    </div>
+  </div>
+</div>
 <div class="janela-fundo" id="janelaPessoa" onclick="if(event.target===this)fecharPessoa()">
   <div class="janela" role="dialog" aria-modal="true" aria-labelledby="tituloPessoa">
     <div class="janela-topo" id="tituloPessoa">Editar acesso</div>
@@ -813,8 +884,8 @@
 // =====================================================================
 // QLP - Fagron Services Brazil
 // =====================================================================
-const VERSAO_APP = 9;              // subir sempre que o formato dos dados mudar
-const ROTULO_VERSAO = 'QLP v2.15';
+const VERSAO_APP = 10;              // subir sempre que o formato dos dados mudar
+const ROTULO_VERSAO = 'QLP v2.16';
 const GH_API = 'https://api.github.com';
 const REPO_PADRAO = 'RecrutamentoeSelecao/qlp-fagron-dados';   // repositório privado dos dados
 const ARQUIVO = 'dados.json';
@@ -838,6 +909,7 @@ const PERMISSOES = [
   { k: 'base',       rotulo: 'Editar base',                        admin: true,  equipe: false },
   { k: 'incluirBase', rotulo: 'Incluir item novo na base ao lançar colaborador', admin: true, equipe: false },
   { k: 'usuarios',   rotulo: 'Gerenciar usuários',                 admin: true,  equipe: false },
+  { k: 'lideranca',  rotulo: 'Trocar liderança (gestor por setor e turno)', admin: true, equipe: false },
   { k: 'dados',      rotulo: 'Exportar CSV e cópia de segurança',  admin: true,  equipe: false },
 ];
 
@@ -1017,6 +1089,7 @@ function normalizarEstado(e) {
     }),
     pessoas: (e.pessoas || []).map(p => ({ ...p, id: String(p.id) })),
     parametros: { ...PARAM_PADRAO, ...(e.parametros || {}) },
+    lideranca: { ...((e.lideranca && typeof e.lideranca === 'object') ? e.lideranca : {}) },
     base,
   };
 }
@@ -1168,6 +1241,7 @@ async function puxar() {
   ESTADO = {
     ...deles, ...ESTADO,
     base: fundirBase(base.base, ESTADO.base, deles.base),
+    lideranca: fundirMapa(base.lideranca, ESTADO.lideranca, deles.lideranca),
     colaboradores: fc.lista, pessoas: fp.lista,
     parametros: { ...PARAM_PADRAO, ...fundirObjeto(base.parametros, ESTADO.parametros, deles.parametros) },
   };
@@ -1397,6 +1471,7 @@ function semearBase() {
     LISTAS.forEach(l => { n += incluirNaLista(l.k, sem.listas[l.k] || []).novos; });
     ESTADO.sementes = [...feitas, sem.id]; mudou = true;
   });
+  if (semearLideranca()) mudou = true;
   if (mudou) { alterou(); if (n) mostrarAviso(`Base atualizada: ${n} item(ns) incluído(s)`); }
 }
 function entrarNoApp() {
@@ -1608,6 +1683,7 @@ function render() {
   renderizarParametros();
   renderizarPessoas();
   renderizarBase();
+  renderizarLideranca();
   mostrarEstado();
 }
 
@@ -1650,21 +1726,6 @@ function hcEm(d, fimDoDia) {
     return !x || (fimDoDia ? x > d : x >= d);
   }).length;
 }
-function serieMensal(qtd) {
-  const h = hoje(), meses = [];
-  for (let i = qtd - 1; i >= 0; i--) {
-    const ini = new Date(h.getFullYear(), h.getMonth() - i, 1);
-    const ultimo = new Date(ini.getFullYear(), ini.getMonth() + 1, 0);
-    const fim = ultimo > h ? h : ultimo;
-    const dentro = d => d && d >= ini && d <= fim;
-    const desl = ESTADO.colaboradores.filter(c => contaNoQuadro(c) && dentro(dataDesl(c))).length;
-    const adm = ESTADO.colaboradores.filter(c => dentro(lerDataBR(c.dataAdmissao))).length;
-    const hcMedio = (hcEm(ini, false) + hcEm(fim, true)) / 2;
-    meses.push({ ini, fim, desl, adm, hcMedio, taxa: hcMedio ? desl / hcMedio * 100 : 0,
-      rotulo: `${MES_CURTO[ini.getMonth()]}/${String(ini.getFullYear()).slice(2)}`, parcial: ultimo > h });
-  }
-  return meses;
-}
 function pct(v, casas = 1) { return `${v.toFixed(casas).replace('.', ',')}%`; }
 function classificarMotivo(m) {
   const t = semAcento(m);
@@ -1675,83 +1736,6 @@ function classificarMotivo(m) {
 }
 function janela12() { const h = hoje(); return { ini: new Date(h.getFullYear(), h.getMonth() - 11, 1), fim: h }; }
 
-function cartaoTurnover(serie) {
-  const atual = serie[serie.length - 1];
-  const desl12 = serie.reduce((s, m) => s + m.desl, 0), adm12 = serie.reduce((s, m) => s + m.adm, 0);
-  const hc12 = serie.reduce((s, m) => s + m.hcMedio, 0) / serie.length;
-  const taxa12 = hc12 ? desl12 / hc12 * 100 : 0;
-  const max = Math.max(1, ...serie.map(m => m.taxa));
-  return `<div class="section cartao-dash largo">
-    <div class="section-title">Turnover <span class="nota">desligamentos ÷ quadro médio</span></div>
-    <div class="explica">Percentual do quadro que saiu no período. Exemplo: 2% no mês quer dizer que, de cada 100 pessoas, 2 saíram. Quanto menor, mais estável a equipe. As colunas mostram a evolução mês a mês — passe o mouse sobre elas para ver os números.</div>
-    <div class="turnover">
-      <div class="to-numeros">
-        <div><div class="stat-label">Mês atual (${atual.rotulo})</div><div class="to-valor">${pct(atual.taxa)}</div>
-          <div class="stat-nota">${atual.desl} desligamento(s) · ${atual.adm} admissão(ões) · quadro médio ${Math.round(atual.hcMedio)}</div></div>
-        <div><div class="stat-label">Últimos 12 meses</div><div class="to-valor">${pct(taxa12)}</div>
-          <div class="stat-nota">${desl12} desligamento(s) · ${adm12} admissão(ões) · quadro médio ${Math.round(hc12)}</div></div>
-      </div>
-      <div class="colunas" role="img" aria-label="Turnover mês a mês">
-        ${serie.map(m => `<div class="coluna" title="${m.rotulo}: ${pct(m.taxa)} — ${m.desl} desligamento(s), quadro médio ${Math.round(m.hcMedio)}${m.parcial ? ' (mês em andamento)' : ''}">
-          <span class="col-valor">${m.desl ? pct(m.taxa) : ''}</span>
-          <span class="col-barra${m.parcial ? ' parcial' : ''}" style="height:${(m.taxa / max * 100).toFixed(1)}%"></span>
-          <span class="col-rotulo">${m.rotulo}</span></div>`).join('')}
-      </div>
-    </div>
-    <div class="section-rodape">Quem saiu antes de o sistema existir não está na base: os meses anteriores à importação aparecem com quadro e desligamentos menores que os reais. O acumulado de 12 meses fica fiel à medida que os desligamentos forem lançados com data. Coluna listrada = mês em andamento.</div>
-  </div>`;
-}
-function cartaoMotivos() {
-  const { ini, fim } = janela12();
-  const desl = ESTADO.colaboradores.filter(c => { const d = dataDesl(c); return d && d >= ini && d <= fim; });
-  const t = desl.length;
-  const grupos = { colaborador: 0, empresa: 0, outros: 0, sem: 0 };
-  desl.forEach(c => grupos[classificarMotivo(c.motivoSaida)]++);
-  const blocos = [['colaborador', 'Iniciativa do colaborador', 'retenção'], ['empresa', 'Iniciativa da empresa', 'assertividade'], ['outros', 'Outros', 'acordo, fim de prazo…']]
-    .map(([k, r, sub]) => `<div class="bloco-motivo m-${k}"><div class="bm-num">${grupos[k]}</div><div class="bm-rot">${r}</div><div class="bm-sub">${t ? Math.round(grupos[k] / t * 100) : 0}% · ${sub}</div></div>`).join('');
-  const porMotivo = agrupar(desl, 'motivoSaida').map(g => ({ ...g, classe: g.vazio ? 'b-cinza' : 'b-' + classificarMotivo(g.rotulo) }));
-  return `<div class="section cartao-dash">
-    <div class="section-title">Desligamentos por motivo <span class="nota">últimos 12 meses · ${t}</span></div>
-    <div class="explica">Por que as pessoas saíram. Saída por iniciativa do colaborador aponta para <strong>retenção</strong> (clima, salário, gestão); por iniciativa da empresa, para o <strong>encaixe entre a pessoa e a vaga</strong> na seleção.</div>
-    <div class="blocos-motivo">${blocos}</div>
-    ${grupos.sem ? `<div class="aviso-dash">${grupos.sem} desligamento(s) sem motivo informado.</div>` : ''}
-    <div class="barras">${porMotivo.map(g => `<div class="barra-linha motivo">
-        <span class="barra-rotulo" title="${esc(g.rotulo)}">${esc(g.rotulo)}</span>
-        <span class="barra-trilho"><span class="barra ${g.classe}" style="width:${(g.n / Math.max(1, ...porMotivo.map(x => x.n)) * 100).toFixed(1)}%"></span></span>
-        <span class="barra-num">${g.n}</span></div>`).join('') || '<div class="vazio-base">Nenhum desligamento com data nos últimos 12 meses.</div>'}</div>
-  </div>`;
-}
-function cartaoQualidade() {
-  const { ini, fim } = janela12();
-  const admitidos = ESTADO.colaboradores.filter(c => { const a = lerDataBR(c.dataAdmissao); return a && a >= ini && a <= fim; });
-  const precoces = admitidos.filter(c => { const a = lerDataBR(c.dataAdmissao), d = dataDesl(c); return d && diasEntre(a, d) + 1 <= ESTADO.parametros.periodo2; });
-  const clt = ESTADO.colaboradores.filter(ehCLT);
-  const efet = clt.filter(c => semAcento(c.decisao2) === 'EFETIVAR').length;
-  const disp = clt.filter(c => semAcento(c.decisao1) === 'DISPENSAR' || semAcento(c.decisao2) === 'DISPENSAR').length;
-  const prorrog = clt.filter(c => semAcento(c.decisao1) === 'PRORROGAR' && !c.decisao2).length;
-  const decid = efet + disp;
-  return `<div class="section cartao-dash">
-    <div class="section-title">Qualidade da contratação</div>
-    <div class="explica">Mede o resultado da seleção. <strong>Saíram antes de 90 dias</strong>: admitidos que não completaram a experiência. <strong>Taxa de efetivação</strong>: das decisões registradas no período de experiência, quantas foram de efetivar.</div>
-    <div class="qualidade">
-      <div class="q-item"><div class="stat-label">Saíram antes de ${ESTADO.parametros.periodo2} dias</div>
-        <div class="to-valor ${precoces.length ? 'vermelho' : ''}">${admitidos.length ? pct(precoces.length / admitidos.length * 100, 0) : '—'}</div>
-        <div class="stat-nota">${precoces.length} de ${admitidos.length} admitido(s) nos últimos 12 meses</div></div>
-      <div class="q-item"><div class="stat-label">Taxa de efetivação</div>
-        <div class="to-valor verde">${decid ? pct(efet / decid * 100, 0) : '—'}</div>
-        <div class="stat-nota">${efet} efetivado(s) · ${disp} dispensado(s)${prorrog ? ` · ${prorrog} prorrogado(s) aguardando a 2ª` : ''}</div></div>
-    </div>
-    <div class="barras">
-      ${decid ? `<div class="barra-empilhada" title="${efet} efetivados, ${disp} dispensados"><span class="b-verde" style="width:${efet / decid * 100}%"></span><span class="b-vermelho" style="width:${disp / decid * 100}%"></span></div>` : ''}
-      <div class="stat-nota">A taxa de efetivação usa as decisões registradas no Controle do Período de Experiência (só CLT).</div>
-    </div>
-  </div>`;
-}
-function cartaoTempoCasa(at) {
-  const faixas = [['Menos de 3 meses', 0, 2], ['3 a 12 meses', 3, 11], ['1 a 3 anos', 12, 35], ['3 a 5 anos', 36, 59], ['Mais de 5 anos', 60, 1e9]];
-  const grupos = faixas.map(([rotulo, a, b]) => ({ rotulo, n: at.filter(c => { const m = mesesDeEmpresa(c); return m !== null && m >= a && m <= b; }).length }));
-  return cartaoDash('Tempo de casa', grupos, at.length, '', "Há quanto tempo os ativos estão na empresa. Muita gente abaixo de 1 ano indica equipe em renovação; concentração acima de 5 anos é conhecimento acumulado a preservar.");
-}
 function cartaoSetorTurno(at) {
   const setores = ordenar([...new Set(at.map(c => c.setor || 'Não informado'))]);
   const turnos = ordenar([...new Set(at.map(c => c.turno || 'Não informado'))]);
@@ -1768,18 +1752,173 @@ function cartaoSetorTurno(at) {
     </table></div>
   </div>`;
 }
-function renderizarMovimentacao() {
-  const at = ativosAgora();
+// ---------------------------------------------------------------------
+// Período dos indicadores do Painel (ano e mês)
+// ---------------------------------------------------------------------
+const MES_NOME = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+let PERIODO = (() => { const h = new Date(); return { ano: h.getFullYear(), mes: h.getMonth() + 1 }; })();
+function intervaloPeriodo() {
+  const h = hoje(), { ano, mes } = PERIODO;
+  const ini = mes ? new Date(ano, mes - 1, 1) : new Date(ano, 0, 1);
+  const ultimo = mes ? new Date(ano, mes, 0) : new Date(ano, 11, 31);
+  const fim = ultimo > h ? h : ultimo;
+  return { ini, fim, ultimo, atual: ultimo >= h };
+}
+function rotuloPeriodo() { return PERIODO.mes ? `${MES_NOME[PERIODO.mes - 1].toLowerCase()} de ${PERIODO.ano}` : `${PERIODO.ano}`; }
+function montarBarraPeriodo() {
+  const h = hoje();
+  const anosDados = ESTADO.colaboradores.flatMap(c => [lerDataBR(c.dataAdmissao), dataDesl(c)]).filter(Boolean).map(d => d.getFullYear());
+  const primeiro = Math.min(h.getFullYear(), ...anosDados);
+  const anos = []; for (let a = h.getFullYear(); a >= primeiro; a--) anos.push(a);
+  $('perAno').innerHTML = anos.map(a => `<option value="${a}">${a}</option>`).join('');
+  $('perAno').value = PERIODO.ano;
+  $('perMes').innerHTML = '<option value="0">Ano inteiro</option>' + MES_NOME.map((m, i) => {
+    const futuro = PERIODO.ano === h.getFullYear() && i > h.getMonth();
+    return `<option value="${i + 1}"${futuro ? ' disabled' : ''}>${m}</option>`;
+  }).join('');
+  $('perMes').value = PERIODO.mes;
+  $('perHoje').hidden = PERIODO.ano === h.getFullYear() && PERIODO.mes === h.getMonth() + 1;
+}
+function mudarPeriodo() {
+  const h = hoje();
+  let ano = +$('perAno').value, mes = +$('perMes').value;
+  if (ano === h.getFullYear() && mes > h.getMonth() + 1) mes = h.getMonth() + 1;
+  PERIODO = { ano, mes };
+  renderizarDash();
+}
+function escolherMes(ano, mes) { PERIODO = { ano, mes }; renderizarDash(); }
+function periodoAtual() { const h = hoje(); PERIODO = { ano: h.getFullYear(), mes: h.getMonth() + 1 }; renderizarDash(); }
+function quadroDoPeriodo(p) {
+  if (p.atual) return ativosAgora();
+  return ESTADO.colaboradores.filter(c => {
+    if (!contaNoQuadro(c)) return false;
+    const a = lerDataBR(c.dataAdmissao); if (!a || a > p.fim) return false;
+    const x = dataDesl(c);
+    return !x || x > p.fim;
+  });
+}
+function mesesEntre(a, f) {
+  if (!a || !f || f < a) return null;
+  return (f.getFullYear() - a.getFullYear()) * 12 + (f.getMonth() - a.getMonth()) - (f.getDate() < a.getDate() ? 1 : 0);
+}
+// Série mensal a partir de uma lista de primeiros dias de mês
+function serieDe(inicios) {
+  const h = hoje();
+  return inicios.map(ini => {
+    const ultimo = new Date(ini.getFullYear(), ini.getMonth() + 1, 0);
+    const rotulo = `${MES_CURTO[ini.getMonth()]}/${String(ini.getFullYear()).slice(2)}`;
+    const base = { ini, ano: ini.getFullYear(), mes: ini.getMonth() + 1, rotulo };
+    if (ini > h) return { ...base, futuro: true, desl: 0, adm: 0, hcMedio: 0, taxa: 0 };
+    const fim = ultimo > h ? h : ultimo;
+    const dentro = d => d && d >= ini && d <= fim;
+    const desl = ESTADO.colaboradores.filter(c => contaNoQuadro(c) && dentro(dataDesl(c))).length;
+    const adm = ESTADO.colaboradores.filter(c => dentro(lerDataBR(c.dataAdmissao))).length;
+    const hcMedio = (hcEm(ini, false) + hcEm(fim, true)) / 2;
+    return { ...base, fim, desl, adm, hcMedio, taxa: hcMedio ? desl / hcMedio * 100 : 0, parcial: ultimo > h };
+  });
+}
+function mesesAte(ano, mes, qtd) { const r = []; for (let i = qtd - 1; i >= 0; i--) r.push(new Date(ano, mes - 1 - i, 1)); return r; }
+function resumoSerie(serie) {
+  const meses = serie.filter(m => !m.futuro);
+  const desl = meses.reduce((s, m) => s + m.desl, 0), adm = meses.reduce((s, m) => s + m.adm, 0);
+  const hc = meses.length ? meses.reduce((s, m) => s + m.hcMedio, 0) / meses.length : 0;
+  return { desl, adm, hc, taxa: hc ? desl / hc * 100 : 0 };
+}
+function cartaoTurnover() {
+  const h = hoje(), { ano, mes } = PERIODO;
+  const mesFim = mes || (ano === h.getFullYear() ? h.getMonth() + 1 : 12);
+  const doPeriodo = resumoSerie(serieDe(mes ? [new Date(ano, mes - 1, 1)] : mesesAte(ano, 12, 12)));
+  const acum = resumoSerie(serieDe(mesesAte(ano, mesFim, 12)));
+  const grafico = serieDe(mes ? mesesAte(ano, mes, 12) : mesesAte(ano, 12, 12));
+  const max = Math.max(1, ...grafico.map(m => m.taxa));
+  const rotAcum = `12 meses até ${MES_CURTO[mesFim - 1]}/${String(ano).slice(2)}`;
+  return `<div class="section cartao-dash largo">
+    <div class="section-title">Turnover <span class="nota">desligamentos ÷ quadro médio</span></div>
+    <div class="explica">Percentual do quadro que saiu no período. Exemplo: 2% no mês quer dizer que, de cada 100 pessoas, 2 saíram. Quanto menor, mais estável a equipe. As colunas mostram a evolução mês a mês — clique numa coluna para ver aquele mês.</div>
+    <div class="turnover">
+      <div class="to-numeros">
+        <div><div class="stat-label">${mes ? 'Mês' : 'Ano'}: ${rotuloPeriodo()}</div><div class="to-valor">${pct(doPeriodo.taxa)}</div>
+          <div class="stat-nota">${doPeriodo.desl} desligamento(s) · ${doPeriodo.adm} admissão(ões) · quadro médio ${Math.round(doPeriodo.hc)}</div></div>
+        <div><div class="stat-label">${rotAcum}</div><div class="to-valor">${pct(acum.taxa)}</div>
+          <div class="stat-nota">${acum.desl} desligamento(s) · ${acum.adm} admissão(ões) · quadro médio ${Math.round(acum.hc)}</div></div>
+      </div>
+      <div class="colunas" role="img" aria-label="Turnover mês a mês">
+        ${grafico.map(m => `<button type="button" class="coluna${mes && m.ano === ano && m.mes === mes ? ' sel' : ''}${m.futuro ? ' futura' : ''}" ${m.futuro ? 'disabled' : `onclick="escolherMes(${m.ano}, ${m.mes})"`}
+            title="${m.futuro ? `${m.rotulo}: ainda não chegou` : `${m.rotulo}: ${pct(m.taxa)} — ${m.desl} desligamento(s), quadro médio ${Math.round(m.hcMedio)}${m.parcial ? ' (mês em andamento)' : ''}`}">
+          <span class="col-valor">${m.desl ? pct(m.taxa) : ''}</span>
+          <span class="col-barra${m.parcial ? ' parcial' : ''}" style="height:${(m.taxa / max * 100).toFixed(1)}%"></span>
+          <span class="col-rotulo">${m.rotulo}</span></button>`).join('')}
+      </div>
+    </div>
+    <div class="section-rodape">Quem saiu antes de o sistema existir não está na base: os meses anteriores à importação aparecem com quadro e desligamentos menores que os reais. Os números ficam fiéis à medida que os desligamentos forem lançados com data. Coluna listrada = mês em andamento; contornada = mês escolhido.</div>
+  </div>`;
+}
+function cartaoMotivos(p) {
+  const desl = ESTADO.colaboradores.filter(c => { const d = dataDesl(c); return d && d >= p.ini && d <= p.fim; });
+  const t = desl.length;
+  const grupos = { colaborador: 0, empresa: 0, outros: 0, sem: 0 };
+  desl.forEach(c => grupos[classificarMotivo(c.motivoSaida)]++);
+  const blocos = [['colaborador', 'Iniciativa do colaborador', 'retenção'], ['empresa', 'Iniciativa da empresa', 'assertividade'], ['outros', 'Outros', 'acordo, fim de prazo…']]
+    .map(([k, r, sub]) => `<div class="bloco-motivo m-${k}"><div class="bm-num">${grupos[k]}</div><div class="bm-rot">${r}</div><div class="bm-sub">${t ? Math.round(grupos[k] / t * 100) : 0}% · ${sub}</div></div>`).join('');
+  const porMotivo = agrupar(desl, 'motivoSaida').map(g => ({ ...g, classe: g.vazio ? 'b-cinza' : 'b-' + classificarMotivo(g.rotulo) }));
+  return `<div class="section cartao-dash">
+    <div class="section-title">Desligamentos por motivo <span class="nota">${rotuloPeriodo()} · ${t}</span></div>
+    <div class="explica">Por que as pessoas saíram. Saída por iniciativa do colaborador aponta para <strong>retenção</strong> (clima, salário, gestão); por iniciativa da empresa, para o <strong>encaixe entre a pessoa e a vaga</strong> na seleção.</div>
+    <div class="blocos-motivo">${blocos}</div>
+    ${grupos.sem ? `<div class="aviso-dash">${grupos.sem} desligamento(s) sem motivo informado.</div>` : ''}
+    <div class="barras">${porMotivo.map(g => `<div class="barra-linha motivo">
+        <span class="barra-rotulo" title="${esc(g.rotulo)}">${esc(g.rotulo)}</span>
+        <span class="barra-trilho"><span class="barra ${g.classe}" style="width:${(g.n / Math.max(1, ...porMotivo.map(x => x.n)) * 100).toFixed(1)}%"></span></span>
+        <span class="barra-num">${g.n}</span></div>`).join('') || `<div class="vazio-base">Nenhum desligamento com data em ${rotuloPeriodo()}.</div>`}</div>
+  </div>`;
+}
+function cartaoQualidade(p) {
+  const no = d => d && d >= p.ini && d <= p.fim;
+  const admitidos = ESTADO.colaboradores.filter(c => no(lerDataBR(c.dataAdmissao)));
+  const precoces = admitidos.filter(c => { const a = lerDataBR(c.dataAdmissao), d = dataDesl(c); return d && diasEntre(a, d) + 1 <= ESTADO.parametros.periodo2; });
+  let efet = 0, disp = 0, prorrog = 0;
+  ESTADO.colaboradores.filter(ehCLT).forEach(c => {
+    const s = situacao(c); if (!s) return;
+    const d1 = semAcento(c.decisao1), d2 = semAcento(c.decisao2);
+    if (d2 === 'EFETIVAR' && no(s.venc2)) efet++;
+    else if ((d1 === 'DISPENSAR' && no(s.venc1)) || (d2 === 'DISPENSAR' && no(s.venc2))) disp++;
+    else if (d1 === 'PRORROGAR' && !d2 && no(s.venc1)) prorrog++;
+  });
+  const decid = efet + disp;
+  return `<div class="section cartao-dash">
+    <div class="section-title">Qualidade da contratação <span class="nota">${rotuloPeriodo()}</span></div>
+    <div class="explica">Mede o resultado da seleção. <strong>Saíram antes de ${ESTADO.parametros.periodo2} dias</strong>: admitidos no período que não completaram a experiência. <strong>Taxa de efetivação</strong>: das decisões de experiência que venceram no período, quantas foram de efetivar.</div>
+    <div class="qualidade">
+      <div class="q-item"><div class="stat-label">Saíram antes de ${ESTADO.parametros.periodo2} dias</div>
+        <div class="to-valor ${precoces.length ? 'vermelho' : ''}">${admitidos.length ? pct(precoces.length / admitidos.length * 100, 0) : '—'}</div>
+        <div class="stat-nota">${precoces.length} de ${admitidos.length} admitido(s) em ${rotuloPeriodo()}</div></div>
+      <div class="q-item"><div class="stat-label">Taxa de efetivação</div>
+        <div class="to-valor verde">${decid ? pct(efet / decid * 100, 0) : '—'}</div>
+        <div class="stat-nota">${efet} efetivado(s) · ${disp} dispensado(s)${prorrog ? ` · ${prorrog} prorrogado(s) aguardando a 2ª` : ''}</div></div>
+    </div>
+    <div class="barras">
+      ${decid ? `<div class="barra-empilhada" title="${efet} efetivados, ${disp} dispensados"><span class="b-verde" style="width:${efet / decid * 100}%"></span><span class="b-vermelho" style="width:${disp / decid * 100}%"></span></div>` : ''}
+      <div class="stat-nota">A taxa de efetivação usa as decisões registradas no Controle do Período de Experiência (só CLT).</div>
+    </div>
+  </div>`;
+}
+function cartaoTempoCasa(at, p) {
+  const faixas = [['Menos de 3 meses', 0, 2], ['3 a 12 meses', 3, 11], ['1 a 3 anos', 12, 35], ['3 a 5 anos', 36, 59], ['Mais de 5 anos', 60, 1e9]];
+  const meses = c => p.atual ? mesesDeEmpresa(c) : mesesEntre(lerDataBR(c.dataAdmissao), p.fim);
+  const grupos = faixas.map(([rotulo, a, b]) => ({ rotulo, n: at.filter(c => { const m = meses(c); return m !== null && m >= a && m <= b; }).length }));
+  return cartaoDash('Tempo de casa', grupos, at.length, '', "Há quanto tempo os ativos estão na empresa. Muita gente abaixo de 1 ano indica equipe em renovação; concentração acima de 5 anos é conhecimento acumulado a preservar.");
+}
+function renderizarMovimentacao(p, at) {
   const semData = ESTADO.colaboradores.filter(c => ehDesligado(c) && !c.dataDesligamento).length;
-  $('notaMov').textContent = semData ? `${semData} desligado(s) sem data ficam fora destas contas — preencha no Histórico` : 'calculado com as datas de admissão e desligamento';
-  $('gradeMov').innerHTML = cartaoTurnover(serieMensal(12)) + cartaoMotivos() + cartaoQualidade() + cartaoTempoCasa(at) + cartaoSetorTurno(at);
+  $('notaMov').textContent = `${rotuloPeriodo()}${semData ? ` · ${semData} desligado(s) sem data ficam fora destas contas — preencha no Histórico` : ''}`;
+  $('gradeMov').innerHTML = cartaoTurnover() + cartaoMotivos(p) + cartaoQualidade(p) + cartaoTempoCasa(at, p) + cartaoSetorTurno(at);
 }
 
 // Dashboards do Painel: ativos (status ATIVO ou sem status) agrupados
 function ativosAgora() { return ESTADO.colaboradores.filter(c => ['ATIVO', ''].includes(semAcento(c.status || ''))); }
-function cartaoDash(titulo, grupos, total, classe, explica) {
+function cartaoDash(titulo, grupos, total, classe, explica, extra) {
   const max = Math.max(1, ...grupos.map(g => g.n));
-  return `<div class="section cartao-dash">
+  return `<div class="section cartao-dash ${extra || ''}">
     <div class="section-title">${titulo} <span class="nota">${total} ativos</span></div>
     ${explica ? `<div class="explica">${explica}</div>` : ''}
     <div class="barras">${grupos.map(g => `<div class="barra-linha">
@@ -1799,15 +1938,19 @@ function agrupar(lista, campo, ordemFixa) {
   return g;
 }
 function renderizarDash() {
-  const at = ativosAgora(), t = at.length;
-  $('notaDash').textContent = `${t} colaboradores ativos · afastados e desligados ficam de fora`;
+  montarBarraPeriodo();
+  const p = intervaloPeriodo(), at = quadroDoPeriodo(p), t = at.length;
+  $('notaDash').textContent = p.atual
+    ? `${t} colaboradores ativos hoje · afastados e desligados ficam de fora`
+    : `${t} no quadro em ${fmt(p.fim)} (fim do período) · contado pelas datas de admissão e desligamento`;
   const sexo = agrupar(at, 'sexo', true).map(g => ({ ...g, classe: g.vazio ? 'b-cinza' : semAcento(g.rotulo) === 'FEMININO' ? 'b-rosa' : semAcento(g.rotulo) === 'MASCULINO' ? 'b-azul' : '' }));
   $('gradeDash').innerHTML =
     cartaoDash('Ativos por setor', agrupar(at, 'setor'), t, '', "Quantas pessoas ativas há em cada setor. Mostra onde o quadro está concentrado e ajuda a priorizar reposições.") +
     cartaoDash('Ativos por turno', agrupar(at, 'turno', true), t, '', "Como os ativos se dividem entre os turnos. É a base para planejar escala e cobertura de cada turno.") +
     cartaoDash('Ativos por sexo', sexo, t, '', "Composição do quadro ativo por sexo. \"Não informado\" indica cadastros que ainda precisam ser completados.") +
-    cartaoDash('Ativos por tipo de contrato', agrupar(at, 'tipo'), t, '', "Quanto do quadro é CLT, aprendiz ou estágio. Aprendizes e estagiários têm regras e prazos de contrato próprios.");
-  renderizarMovimentacao();
+    cartaoDash('Ativos por tipo de contrato', agrupar(at, 'tipo'), t, '', "Quanto do quadro é CLT, aprendiz ou estágio. Aprendizes e estagiários têm regras e prazos de contrato próprios.") +
+    cartaoDash('Ativos por gestor', agrupar(at, 'gestor'), t, 'b-cinza-escuro', "Tamanho da equipe de cada gestor. Ajuda a ver quem está sobrecarregado e quem assume quando um líder sai.", 'largo duas');
+  renderizarMovimentacao(p, at);
 }
 function atualizarPainel() {
   renderizarDash();
@@ -2117,13 +2260,14 @@ function montarMenu(cm, valor) {
 }
 function escolheuNoMenu(el) {
   const cm = CAMPOS_MENU.find(x => x.id === el.id);
-  if (el.value !== NOVO) { el.dataset.anterior = el.value; return; }
+  if (el.value !== NOVO) { el.dataset.anterior = el.value; aposEscolher(el); return; }
   const v = limpaTexto(prompt(`Novo ${cm.rotulo}:`));
   if (!v) { el.value = el.dataset.anterior || ''; return; }
   const existente = ESTADO.base[cm.lista].find(x => semAcento(x) === semAcento(v));
   if (!existente) { ESTADO.base[cm.lista].push(v); alterou(); }
   montarMenu(cm, existente || v);
   if (!existente) mostrarAviso(`${v} incluído na Base`);
+  aposEscolher(el);
 }
 function preencherSugestoes() {}
 function excluirColaborador(id) {
@@ -2301,6 +2445,8 @@ function abrirCadastro(id, focarNotas, focarMov) {
   $('cAdm').value = col ? paraISO(col.dataAdmissao) : '';
   CAMPOS_MENU.forEach(cm => montarMenu(cm, col ? (col[cm.campo] || '') : ''));
   corSexo($('cSexo'));
+  $('cGestor').dataset.auto = col && col.gestor ? '0' : '1';
+  dicaGestor();
   if (!col) { const ativo = ESTADO.base.status.find(v => semAcento(v) === 'ATIVO'); if (ativo) $('cStatus').value = ativo; }
   $('dicaBase').hidden = pode('incluirBase');
   $('cDeslig').value = col && col.dataDesligamento ? paraISO(col.dataDesligamento) : '';
@@ -2436,6 +2582,7 @@ function aplicarImportacao(lista) {
     reg.notas = (c.notas || []).filter(n => n && n.texto).map(n => ({ id: novoId('n'), texto: String(n.texto), por: EU.nome, em: agoraISO() }));
     ESTADO.colaboradores.push(reg); novos++;
   });
+  semearLideranca();
   alterou(); render();
   alert(`Importação concluída.\n\n${novos} colaborador(es) incluído(s).`
     + (repetidos ? `\n${repetidos} já existia(m) (mesma matrícula) e ficou(aram) de fora.` : '')
@@ -2744,6 +2891,199 @@ function renderizarExperiencia() {
 }
 
 // ---------------------------------------------------------------------
+// Liderança: gestor responsável por setor + turno e troca de liderança
+// ---------------------------------------------------------------------
+const SEMENTE_LIDERANCA = 'lideranca-por-setor-turno-2026-12';
+function chaveLid(setor, turno) { return `${setor}|${turno}`; }
+function mapaLid() { if (!ESTADO.lideranca || typeof ESTADO.lideranca !== 'object') ESTADO.lideranca = {}; return ESTADO.lideranca; }
+function responsavelDe(setor, turno) { return setor && turno ? mapaLid()[chaveLid(setor, turno)] || '' : ''; }
+function vigentes() { return ESTADO.colaboradores.filter(c => !ehDesligado(c)); }
+function fundirMapa(b, m, d) {
+  const r = {};
+  new Set([...Object.keys(m || {}), ...Object.keys(d || {})]).forEach(k => {
+    const v = fundirObjeto(b && b[k], m && m[k], d && d[k]);
+    if (v) r[k] = v;
+  });
+  return r;
+}
+// Preenche o quadro uma vez, com quem lidera a maioria de cada setor + turno hoje
+function semearLideranca() {
+  if (!EU || EU.perfil !== 'admin') return false;
+  const feitas = ESTADO.sementes || [];
+  if (feitas.includes(SEMENTE_LIDERANCA)) return false;
+  if (!vigentes().some(c => c.setor && c.turno && c.gestor)) return false;   // sem dados ainda: tenta de novo depois
+  // quem aparece como gestor em 3 setores ou mais lidera os líderes: não vira responsável de setor
+  const setoresDe = new Map();
+  vigentes().forEach(c => { if (c.gestor && c.setor) { if (!setoresDe.has(c.gestor)) setoresDe.set(c.gestor, new Set()); setoresDe.get(c.gestor).add(c.setor); } });
+  const lideraLideres = g => (setoresDe.get(g) || new Set()).size >= 3;
+  const grupos = new Map();
+  vigentes().forEach(c => {
+    if (!c.setor || !c.turno || !c.gestor || lideraLideres(c.gestor)) return;
+    const k = chaveLid(c.setor, c.turno);
+    if (!grupos.has(k)) grupos.set(k, new Map());
+    grupos.get(k).set(c.gestor, (grupos.get(k).get(c.gestor) || 0) + 1);
+  });
+  const mapa = mapaLid();
+  grupos.forEach((g, k) => {
+    if (mapa[k]) return;
+    const total = [...g.values()].reduce((s, n) => s + n, 0);
+    const [gestor, n] = [...g.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (n * 2 > total) mapa[k] = gestor;          // só quando a maioria é clara
+  });
+  ESTADO.sementes = [...feitas, SEMENTE_LIDERANCA];
+  return true;
+}
+function passarParaGestor(lista, novo, registrar) {
+  lista.forEach(c => {
+    const antigo = c.gestor || '—';
+    if (c.gestor === novo) return;
+    c.gestor = novo;
+    if (registrar) {
+      c.notas = [...(c.notas || []), { id: novoId('n'), texto: `Gestor alterado: ${antigo} → ${novo} (troca de liderança)`, por: EU.nome, em: agoraISO() }];
+    }
+    c._por = EU.nome; c._em = agoraISO();
+  });
+}
+
+function renderizarLideranca() {
+  if (!pode('lideranca') || !$('gradeLideranca')) return;
+  const viv = vigentes();
+  const setores = ordenar([...new Set([...ESTADO.base.setores, ...viv.map(c => c.setor).filter(Boolean)])]);
+  const turnos = ordenar([...new Set([...ESTADO.base.turnos, ...viv.map(c => c.turno).filter(Boolean)])]);
+  const gestores = ordenar(ESTADO.base.gestores);
+  const mapa = mapaLid();
+  const cel = (s, t) => {
+    const resp = mapa[chaveLid(s, t)] || '';
+    const gente = viv.filter(c => c.setor === s && c.turno === t);
+    const comResp = resp ? gente.filter(c => c.gestor === resp).length : 0;
+    const outros = gente.length - comResp;
+    const fora = resp && !gestores.includes(resp);
+    const info = !gente.length ? 'ninguém hoje'
+      : !resp ? `${gente.length} pessoa(s) · sem responsável`
+      : `${gente.length} pessoa(s) · ${comResp} com o responsável`;
+    return `<td class="lid-cel${resp && outros > comResp ? ' divergente' : ''}${!gente.length ? ' vazia' : ''}">
+      <select class="sel-lid" data-setor="${esc(s)}" data-turno="${esc(t)}" onchange="mudarLider(this)" aria-label="Gestor responsável por ${esc(s)}, ${esc(t)}">
+        <option value="">—</option>${fora ? `<option value="${esc(resp)}" selected>${esc(resp)}</option>` : ''}
+        ${gestores.map(g => `<option value="${esc(g)}"${g === resp ? ' selected' : ''}>${esc(g)}</option>`).join('')}
+      </select>
+      <div class="lid-info" title="${resp && outros ? `${outros} reportam a outro gestor` : ''}">${info}</div></td>`;
+  };
+  $('gradeLideranca').innerHTML = `<div class="tabela-rolagem sem-limite"><table class="tabela-lid">
+    <thead><tr><th>Setor</th>${turnos.map(t => `<th>${esc(t)}</th>`).join('')}</tr></thead>
+    <tbody>${setores.map(s => `<tr><td class="lid-setor">${esc(s)}</td>${turnos.map(t => cel(s, t)).join('')}</tr>`).join('')}</tbody>
+  </table></div>`;
+}
+function mudarLider(el) {
+  if (!pode('lideranca')) { renderizarLideranca(); return; }
+  const setor = el.dataset.setor, turno = el.dataset.turno, k = chaveLid(setor, turno);
+  const mapa = mapaLid(), antigo = mapa[k] || '', novo = el.value;
+  if (novo) mapa[k] = novo; else delete mapa[k];
+  let passou = 0;
+  if (novo) {
+    const candidatos = vigentes().filter(c => c.setor === setor && c.turno === turno && (antigo ? c.gestor === antigo : !c.gestor) && c.gestor !== novo);
+    if (candidatos.length && confirm(`${setor} · ${turno} agora é de ${novo}.\n\n${candidatos.length} colaborador(es) ativo(s) desse setor e turno ${antigo ? `reportam a ${antigo}` : 'estão sem gestor'}. Passar ${candidatos.length > 1 ? 'todos' : ''} para ${novo}?\n\nOK = passar · Cancelar = só mudar o responsável`)) {
+      passarParaGestor(candidatos, novo, true);
+      passou = candidatos.length;
+    }
+  }
+  alterou(); render();
+  mostrarAviso(novo ? `${setor} · ${turno}: ${novo}${passou ? ` — ${passou} colaborador(es) transferido(s)` : ''}` : `${setor} · ${turno} sem responsável`);
+}
+
+// Janela "Trocar liderança"
+function abrirLideranca(de) {
+  if (!pode('lideranca')) return;
+  const cont = new Map();
+  vigentes().forEach(c => { if (c.gestor) cont.set(c.gestor, (cont.get(c.gestor) || 0) + 1); });
+  const lista = [...cont.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+  $('lidDe').innerHTML = '<option value="">— escolha —</option>' + lista.map(([g, n]) => `<option value="${esc(g)}">${esc(g)} · ${n} pessoa(s)</option>`).join('');
+  $('lidDe').value = de && cont.has(de) ? de : '';
+  montarParaLid('');
+  $('lidNota').checked = true; $('lidMapa').checked = true;
+  $('erroLid').textContent = '';
+  montarListaLideranca();
+  $('janelaLideranca').classList.add('aberta');
+  $('lidDe').focus();
+}
+function montarParaLid(valor) {
+  const de = $('lidDe').value;
+  $('lidPara').innerHTML = '<option value="">— escolha —</option>'
+    + ordenar(ESTADO.base.gestores).filter(g => g !== de).map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')
+    + (pode('incluirBase') ? `<option value="${NOVO}">＋ cadastrar novo gestor</option>` : '');
+  $('lidPara').value = valor && valor !== de ? valor : '';
+}
+function lidParaMudou(el) {
+  if (el.value === NOVO) {
+    const v = limpaTexto(prompt('Nome do novo gestor:'));
+    if (!v) { el.value = ''; atualizarBotaoLid(); return; }
+    const existente = ESTADO.base.gestores.find(x => semAcento(x) === semAcento(v));
+    if (!existente) { ESTADO.base.gestores.push(v); alterou(); mostrarAviso(`${v} incluído na Base`); }
+    montarParaLid(existente || v);
+  }
+  atualizarBotaoLid();
+}
+function montarListaLideranca() {
+  const de = $('lidDe').value;
+  montarParaLid($('lidPara').value);
+  const lista = de ? vigentes().filter(c => c.gestor === de)
+    .sort((a, b) => (a.setor || '').localeCompare(b.setor || '', 'pt-BR') || (a.turno || '').localeCompare(b.turno || '', 'pt-BR') || a.nome.localeCompare(b.nome, 'pt-BR')) : [];
+  $('lidLista').innerHTML = !de ? '<div class="sem-notas">Escolha quem saiu para ver a equipe.</div>'
+    : lista.map(c => `<label class="lid-pessoa"><input type="checkbox" data-id="${esc(c.id)}" checked onchange="atualizarBotaoLid()">
+        <span class="lp-nome">${esc(c.nome)}</span><span class="lp-cargo">${esc(c.cargo)}</span><span class="lp-local">${esc(c.setor || '—')} · ${esc(c.turno || '—')}</span></label>`).join('');
+  const chaves = Object.entries(mapaLid()).filter(([, g]) => de && g === de).map(([k]) => k.replace('|', ' · '));
+  $('lidMapaLinha').hidden = !chaves.length;
+  $('lidMapaTxt').textContent = chaves.length ? `Passar também a responsabilidade por ${chaves.join(', ')}` : '';
+  atualizarBotaoLid();
+}
+function marcarTodosLid(v) { document.querySelectorAll('#lidLista input[type=checkbox]').forEach(x => { x.checked = v; }); atualizarBotaoLid(); }
+function atualizarBotaoLid() {
+  const caixas = [...document.querySelectorAll('#lidLista input[type=checkbox]')];
+  const n = caixas.filter(x => x.checked).length;
+  $('lidResumo').textContent = caixas.length ? `${n} de ${caixas.length} marcado(s)` : '';
+  const para = $('lidPara').value && $('lidPara').value !== NOVO ? $('lidPara').value : '';
+  $('btnLid').textContent = n ? `Passar ${n} colaborador(es)${para ? ` para ${para}` : ''}` : 'Passar';
+  $('erroLid').textContent = '';
+}
+function fecharLideranca() { $('janelaLideranca').classList.remove('aberta'); }
+function confirmarLideranca() {
+  if (!pode('lideranca')) return;
+  const de = $('lidDe').value, para = $('lidPara').value;
+  const ids = [...document.querySelectorAll('#lidLista input[type=checkbox]')].filter(x => x.checked).map(x => x.dataset.id);
+  const erro = m => { $('erroLid').textContent = m; };
+  if (!de) return erro('Escolha quem saiu ou deixa a equipe.');
+  if (!para || para === NOVO) return erro('Escolha quem assume.');
+  if (para === de) return erro('Quem assume precisa ser outra pessoa.');
+  if (!ids.length) return erro('Marque ao menos um colaborador.');
+  passarParaGestor(ids.map(porId).filter(Boolean), para, $('lidNota').checked);
+  let setoresPassados = 0;
+  if ($('lidMapa').checked) Object.keys(mapaLid()).forEach(k => { if (mapaLid()[k] === de) { mapaLid()[k] = para; setoresPassados++; } });
+  fecharLideranca();
+  alterou(); render();
+  mostrarAviso(`${ids.length} colaborador(es) passaram de ${de} para ${para}${setoresPassados ? ` · ${setoresPassados} setor(es)/turno(s) atualizados` : ''}`);
+}
+
+// No cadastro: setor + turno sugerem o gestor responsável
+function aposEscolher(el) {
+  if (el.id === 'cGestor') { el.dataset.auto = '0'; dicaGestor(); return; }
+  if (el.id === 'cSetor' || el.id === 'cTurno') sugerirGestor();
+}
+function sugerirGestor() {
+  if (modoNotas) return;
+  const r = responsavelDe($('cSetor').value, $('cTurno').value), g = $('cGestor');
+  if (r && (!g.value || g.dataset.auto === '1') && g.value !== r) {
+    montarMenu(CAMPOS_MENU.find(x => x.id === 'cGestor'), r);
+    g.dataset.auto = '1';
+  }
+  dicaGestor();
+}
+function dicaGestor() {
+  const s = $('cSetor').value, t = $('cTurno').value, r = responsavelDe(s, t), g = $('cGestor').value;
+  const el = $('dicaGestor'); if (!el) return;
+  el.className = r && g && g !== r ? 'dica-novo' : '';
+  el.textContent = !r ? '' : g === r ? `Responsável por ${s} · ${t}` : `O responsável por ${s} · ${t} é ${r}`;
+}
+
+// ---------------------------------------------------------------------
 // Dados: exportar, cópia de segurança, restaurar, apagar
 // ---------------------------------------------------------------------
 function baixar(nome, texto, tipo) {
@@ -2840,6 +3180,7 @@ document.addEventListener('keydown', e => {
   const cad = $('janelaCadastro').classList.contains('aberta');
   const pes = $('janelaPessoa').classList.contains('aberta');
   if ($('janelaColar').classList.contains('aberta')) { if (e.key === 'Escape') fecharColar(); return; }
+  if ($('janelaLideranca').classList.contains('aberta')) { if (e.key === 'Escape') fecharLideranca(); return; }
   if (!cad && !pes) return;
   if (e.key === 'Escape') { cad ? fecharCadastro() : fecharPessoa(); }
   if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); cad ? salvarCadastro() : salvarPessoa(); }
